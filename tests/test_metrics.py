@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from scrollgt.metrics import segmentation_metrics
 
@@ -46,3 +47,26 @@ def test_mask_restriction():
     m = segmentation_metrics(prob, label, mask)
     assert m["val_f1"] > 0.99
     assert m["n_pixels"] == 32 * 16
+
+
+def test_empty_or_invalid_thresholds_are_refused():
+    # An empty sweep used to report val_f1 = -1; a nan threshold could be reported as best_threshold.
+    label = np.zeros((16, 16), dtype=np.uint8)
+    label[:8] = 1
+    mask = np.ones_like(label, dtype=bool)
+    for thresholds in ([], [float("nan")], [float("inf")], [-0.1], [1.1], [[0.5]]):
+        with pytest.raises(ValueError, match="thresholds must be"):
+            segmentation_metrics(label.astype(float), label, mask, thresholds=thresholds)
+
+
+def test_mismatched_shapes_are_refused():
+    label = np.zeros((16, 16), dtype=np.uint8)
+    label[:8] = 1
+    mask = np.ones_like(label, dtype=bool)
+    for prob, lab, sel in (
+        (np.zeros((16, 17)), label, mask),
+        (np.zeros((16, 16)), label[:15], mask),
+        (np.zeros((16, 16)), label, mask[0]),
+    ):
+        with pytest.raises(ValueError, match="shapes must match"):
+            segmentation_metrics(prob, lab, sel)
