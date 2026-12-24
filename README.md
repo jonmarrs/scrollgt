@@ -692,7 +692,7 @@ and an independent XML decode reproduce all nine packed skeleton arrays on every
 That checks annotation identity and packaging, not the annotations' physical accuracy in CT.
 
 Reference mask: `scrollprize/fiber_hz_vt` (Apache-2.0) at P ≥ 0.5, identical for every entrant built on it (the
-floors and our tracer), so their scorecard differences come from the labelling rather than the segmentation.
+floors, our tracer and Loomline), so their scorecard differences come from the labelling rather than the segmentation.
 villa's neural tracer (0.8.0) labels its own centrelines, with the mask's model as its presence input. **The mask's model
 was trained on the eleven in-sample cubes** and on none of the ten held-out ones. Its training fingerprint matches
 villa's Dataset002, which holds all 11 in-sample targets in earlier annotation versions. On those, a
@@ -742,6 +742,12 @@ of the CT it is given, and it is given the cube alone. Given the scan around eac
 1.76–2.78× (finding 97). With 128 voxels of the scan around every cube (0.9.0, findings 97 and 98), as the row
 `villa_neural_tracer_scan_context`, it ranks first on merge-penalized ERL on 10 of the 21 cubes, against the cube-only
 row's 8. It still trails our tracer on all 11 in-sample cubes.
+
+**Loomline** is the first leaderboard submission from outside this project
+([issue #19](https://github.com/jonmarrs/scrollgt/issues/19)): a labelling of the shipped mask, with no training. Its
+21 scorecards reproduce exactly here. It is above every tracer row on both ERLs on all 21 cubes, partly because it
+labels the whole mask while the tracers cover less. Its parameters were developed on the five Scroll 1 cubes.
+Connected components still leads it on raw ERL on every cube.
 Full tables in [`baselines/BASELINES.md`](baselines/BASELINES.md).
 
 ## Roadmap

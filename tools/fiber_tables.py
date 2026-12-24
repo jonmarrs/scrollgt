@@ -35,9 +35,12 @@ NEURAL = "villa_neural_tracer"
 SCAN_CONTEXT = "villa_neural_tracer_scan_context"  # 0.9.0: the same tracer with the scan around each cube
 
 
-def entrant_table(size: int, held_out: bool = False, row: str = NEURAL) -> str:
+LOOMLINE = "loomline"  # issue #19: the first leaderboard submission from outside this project
+
+
+def entrant_table(size: int, held_out: bool = False, row: str = NEURAL, label: str = "neural") -> str:
     """An external entrant beside our tracer and cc, one size class and split. Bold: its ERLpen leads both."""
-    out = ["| cube | split | neural ERL | cc ERL | neural ERLpen | tracer ERLpen | cc ERLpen | neural coverage | tracer coverage |",
+    out = [f"| cube | split | {label} ERL | cc ERL | {label} ERLpen | tracer ERLpen | cc ERLpen | {label} coverage | tracer coverage |",
            "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for p in sorted((ROOT / "data").glob(f"fibers_*_{size}")):
         m = json.loads((p / "meta.json").read_text())
@@ -88,4 +91,8 @@ if __name__ == "__main__":
         for size in (256, 512):
             print(f"### villa's neural tracer with the scan around the cube, {'held out' if held_out else 'in sample'}, "
                   f"{size}³\n\n{entrant_table(size, held_out=held_out, row=SCAN_CONTEXT)}\n")
+    for held_out in (False, True):
+        for size in (256, 512):
+            print(f"### Loomline, {'held out' if held_out else 'in sample'}, {size}³\n\n"
+                  f"{entrant_table(size, held_out=held_out, row=LOOMLINE, label='Loomline')}\n")
     print(f"### floors\n\n{floors_table()}\n")

@@ -365,7 +365,7 @@ How its rows differ from the others:
   include its own training scroll, Scroll 1, in another scan.
 * **Its runs are deterministic:** two repeated cubes reproduce exactly.
 
-**On Scroll 3 it ranks first on merge-penalized ERL.** It is above our tracer on all 8 cubes (1.11–1.33×, median
+**On Scroll 3 it ranks first of these three on merge-penalized ERL.** It is above our tracer on all 8 cubes (1.11–1.33×, median
 25.30 against 20.98) and above connected components on all 8 (median 15.04). It covers less fiber: median coverage
 0.480, against our tracer's 0.551 and connected components' 0.826. Connected components still leads on raw ERL on
 every cube (4.8–7.7×), so it does not clear the bar of beating connected components on both metrics.
@@ -478,7 +478,7 @@ zeros beyond it.
 * **Coverage:** 1.76–2.78 times the cube-only row on the 256³ cubes, and 1.19–1.35 times on the 512³ ones.
 * **Ranking:** on merge-penalized ERL it is first, ahead of our tracer and connected components, on 10 of the 21
   cubes. Those are all 8 Scroll-3 cubes (median 33.38, against our tracer's 20.98) and both held-out Scroll-5 cubes.
-  The cube-only row is first on 8. On Scroll 3 it now also covers more than our tracer on all 8 cubes (median 0.617,
+  The cube-only row is first on 8. (Loomline, added later and described below, is above both on all 21.) On Scroll 3 it now also covers more than our tracer on all 8 cubes (median 0.617,
   against 0.551; the cube-only row's is 0.480). On the 11 in-sample cubes it still trails our tracer: median 13.46
   against 21.26 on the 256³ cubes, and 11.65 against 19.66 on the 512³ ones.
 * **Raw ERL:** connected components still leads it on every cube (3.2–17.0×), so it does not clear the bar of beating
@@ -528,6 +528,75 @@ Bold: its merge-penalized ERL leads both our tracer and connected components.
 | s3_02994_02494_01994 | held_out | 48.17 | 266.75 | **41.50** | 29.97 | 14.83 | 0.6742 | 0.6390 |
 | s3_03494_01494_00494 | held_out | 43.92 | 158.40 | **35.03** | 20.70 | 25.93 | 0.6107 | 0.5020 |
 | s3_04494_00994_01494 | held_out | 33.67 | 212.27 | **26.25** | 17.82 | 8.58 | 0.6230 | 0.5756 |
+
+### Loomline (issue #19, submitted 2026-12-17)
+
+The first leaderboard submission from outside this project
+([issue #19](https://github.com/jonmarrs/scrollgt/issues/19)).
+[Loomline](https://github.com/a88132100/papyrus-loomline/tree/9a518a54b516c4d4e68ae9576ea5728948606b39) splits the
+shipped mask into strands by matching local tangents at chain ends, and labels what is left by connected components.
+Its author states that it was prepared by OpenAI Codex, acting as an authorized AI agent for RowReceipt. Its rows are
+`loomline`.
+
+* **Reproduced.** On 2026-12-24 its unmodified command ran on every cube in a container with no network that held only
+  that cube's `mask.npz`. The labels were scored here, and every metrics field equals the submitted scorecard's on all
+  21 cubes.
+* **Exposure, as its author states it.** No training. The parameters were developed on the five `s1_*` cubes with their
+  annotations, so the `primary` rows below are its development cubes. Its author also looked at intensity statistics of
+  one corresponding CT cube and read the public baseline tables. The tracer and protocol were frozen in a public commit
+  before the other 16 cubes were run. The tracer's files are identical at the frozen and the submitted commit; the
+  order of the runs was not checked. The mask's own exposure applies too.
+* **Ranking:** it is above every tracer row on this page on both ERLs, on all 21 cubes. On the eight Scroll-3 cubes its
+  median merge-penalized ERL is 62.91, against 33.38 for villa's neural tracer with the scan around the cube and 20.98
+  for our tracer. The lead is thin on the two held-out Scroll-5 cubes: 12.16 against 11.41, and 10.02 against 9.87.
+* **Coverage:** it keeps the mask's foreground exactly, so its coverage and precision are connected components'. That is
+  part of its lead over the tracers, which cover less (Scroll-3 median 0.826, against 0.617 and 0.551).
+* **Against connected components:** it is above it on merge-penalized ERL on every cube (1.4–9.5×) and below it on raw
+  ERL on every cube (0.64–0.96×), so it does not clear the bar of beating connected components on both metrics. It
+  splits fibers more on all 21 cubes and merges more on 12.
+
+Bold: its merge-penalized ERL leads both our tracer and connected components.
+
+#### Loomline, in sample, 256³ (n=8)
+
+| cube | split | Loomline ERL | cc ERL | Loomline ERLpen | tracer ERLpen | cc ERLpen | Loomline coverage | tracer coverage |
+|---|---|---|---|---|---|---|---|---|
+| s1_00497_01497_03997 | primary | 153.53 | 183.97 | **103.11** | 19.22 | 34.04 | 0.9177 | 0.6231 |
+| s1_00497_02497_02997 | primary | 143.71 | 160.98 | **79.44** | 21.76 | 37.19 | 0.8197 | 0.6136 |
+| s1_00997_02497_02997 | primary | 156.54 | 169.31 | **101.10** | 23.44 | 50.02 | 0.8225 | 0.6054 |
+| s1_08997_02997_02497 | primary | 122.22 | 132.73 | **69.13** | 20.29 | 47.92 | 0.7617 | 0.5598 |
+| s1_10997_02997_02997 | primary | 153.65 | 171.71 | **121.80** | 27.24 | 49.80 | 0.8553 | 0.6164 |
+| s5_03997_01497_03997 | cross_scroll | 146.82 | 157.94 | **138.96** | 20.75 | 46.95 | 0.8666 | 0.6233 |
+| s5_07997_02997_05497 | cross_scroll | 179.71 | 187.17 | **144.08** | 29.48 | 79.76 | 0.9119 | 0.6755 |
+| s5_14997_01497_01497 | cross_scroll | 122.28 | 140.99 | **51.07** | 19.94 | 19.88 | 0.8185 | 0.5932 |
+
+#### Loomline, in sample, 512³ (n=3)
+
+| cube | split | Loomline ERL | cc ERL | Loomline ERLpen | tracer ERLpen | cc ERLpen | Loomline coverage | tracer coverage |
+|---|---|---|---|---|---|---|---|---|
+| s5_06494_01994_03994 | cross_scroll | 236.61 | 286.00 | **131.78** | 28.63 | 13.85 | 0.8882 | 0.6716 |
+| s5_06994_00994_04994 | cross_scroll | 150.21 | 199.38 | **54.61** | 19.66 | 8.57 | 0.8130 | 0.5759 |
+| s5_07994_01994_05494 | cross_scroll | 180.41 | 212.83 | **91.02** | 19.63 | 14.00 | 0.8223 | 0.5742 |
+
+#### Loomline, held out, 256³ (n=2)
+
+| cube | split | Loomline ERL | cc ERL | Loomline ERLpen | tracer ERLpen | cc ERLpen | Loomline coverage | tracer coverage |
+|---|---|---|---|---|---|---|---|---|
+| s5_13497_01497_02497 | held_out | 38.57 | 53.29 | **12.16** | 10.17 | 4.73 | 0.6427 | 0.3783 |
+| s5_16997_03997_04497 | held_out | 30.11 | 41.37 | **10.02** | 4.71 | 3.76 | 0.5291 | 0.2549 |
+
+#### Loomline, held out, 512³ (n=8)
+
+| cube | split | Loomline ERL | cc ERL | Loomline ERLpen | tracer ERLpen | cc ERLpen | Loomline coverage | tracer coverage |
+|---|---|---|---|---|---|---|---|---|
+| s3_00994_00494_01994 | held_out | 139.12 | 187.41 | **67.22** | 22.09 | 15.26 | 0.8096 | 0.5328 |
+| s3_00994_01994_00494 | held_out | 152.57 | 200.48 | **58.61** | 24.76 | 23.81 | 0.8097 | 0.5515 |
+| s3_00994_02494_01494 | held_out | 113.14 | 175.80 | **33.98** | 17.18 | 6.24 | 0.7938 | 0.4998 |
+| s3_01994_01494_00994 | held_out | 135.00 | 195.64 | **71.35** | 21.27 | 15.48 | 0.8424 | 0.5510 |
+| s3_01994_01994_01494 | held_out | 132.05 | 192.39 | **74.29** | 19.52 | 12.99 | 0.8626 | 0.5823 |
+| s3_02994_02494_01994 | held_out | 215.20 | 266.75 | **108.12** | 29.97 | 14.83 | 0.8677 | 0.6390 |
+| s3_03494_01494_00494 | held_out | 126.08 | 158.40 | **39.25** | 20.70 | 25.93 | 0.7694 | 0.5020 |
+| s3_04494_00994_01494 | held_out | 148.44 | 212.27 | **55.65** | 17.82 | 8.58 | 0.8573 | 0.5756 |
 
 ### What the floors establish
 
