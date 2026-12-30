@@ -54,7 +54,7 @@ def test_empty_or_invalid_thresholds_are_refused():
     label = np.zeros((16, 16), dtype=np.uint8)
     label[:8] = 1
     mask = np.ones_like(label, dtype=bool)
-    for thresholds in ([], [float("nan")], [float("inf")], [-0.1], [1.1], [[0.5]]):
+    for thresholds in ([], [float("nan")], [float("inf")], [-0.1], [1.1], [[0.5]], [True], ["0.5"]):
         with pytest.raises(ValueError, match="thresholds must be"):
             segmentation_metrics(label.astype(float), label, mask, thresholds=thresholds)
 
@@ -70,3 +70,30 @@ def test_mismatched_shapes_are_refused():
     ):
         with pytest.raises(ValueError, match="shapes must match"):
             segmentation_metrics(prob, lab, sel)
+
+
+def test_invalid_selected_values_are_refused():
+    # A nan label used to count as a blank pixel, a nan or negative mask value selected its pixel, and
+    # probabilities outside [0, 1] could still score a perfect F1.
+    lab = np.array([[0.0, 1.0], [1.0, 0.0]])
+    mask = np.ones((2, 2), dtype=bool)
+    for prob, label, sel in (
+        (np.array([[0.0, 2.0], [1.0, 0.0]]), lab, mask),
+        (np.array([[0.0, 1.0], [1.0, -5.0]]), lab, mask),
+        (np.array([[0.0, np.nan], [1.0, 0.0]]), lab, mask),
+        (lab, np.array([[0.0, np.nan], [1.0, 0.0]]), mask),
+        (lab, np.array([[0.0, 2.0], [1.0, 0.0]]), mask),
+        (lab, lab, np.array([[1.0, np.nan], [1.0, 1.0]])),
+        (lab, lab, np.array([[1, -1], [1, 1]])),
+        (np.array([["0", "1"], ["1", "0"]]), lab, mask),
+    ):
+        with pytest.raises(ValueError):
+            segmentation_metrics(prob, label, sel)
+
+
+def test_invalid_values_outside_the_mask_are_ignored():
+    lab = np.array([[0.0, 1.0], [1.0, 0.0]])
+    prob = np.array([[0.0, 1.0], [1.0, np.nan]])
+    m = segmentation_metrics(prob, lab, np.array([[True, True], [True, False]]))
+    assert m["n_pixels"] == 3
+    assert m["val_f1"] == 1.0
