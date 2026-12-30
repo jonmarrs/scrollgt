@@ -151,8 +151,8 @@ them before changing anything that touches fiber packaging or the ERL implementa
 asserts that the default run still includes a 512³ target, so the coverage cannot quietly
 collapse to one class.
 
-CI runs the default suite on Python 3.10–3.14 plus a CLI smoke on every push (see
+CI runs the default suite on Python 3.11–3.14 plus a CLI smoke on every push (see
 `.github/workflows/ci.yml`); the remaining ten 512³ reproductions are opt-in to keep the
-five-version matrix's runtime bounded. Keep `src/scrollgt/metrics.py` byte-identical to the source
+four-version matrix's runtime bounded. Keep `src/scrollgt/metrics.py` byte-identical to the source
 repo's `detector/metrics.py` — the metric contract is the product, and the two must not
 drift.

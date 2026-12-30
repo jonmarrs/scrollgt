@@ -235,7 +235,7 @@ floors and our own negative results published.**
 
 Cold clone to a scored fiber cube is **30 to 40 seconds**, measured end to end over three runs
 (clone plus install is ~22s of it; the spread is network).
-No inputs of your own required:
+No inputs of your own required, only Python 3.11 or newer:
 
 ```bash
 git clone https://github.com/jonmarrs/scrollgt && cd scrollgt
@@ -393,7 +393,7 @@ suite — understating what is verifiable. Measured, not inferred, both times.
 
 ```bash
 git clone https://github.com/jonmarrs/scrollgt && cd scrollgt
-pip install -e .            # installs the `scrollgt` CLI (source install; not on PyPI)
+pip install -e .            # installs the `scrollgt` CLI (source install; not on PyPI; Python 3.11+)
 # predict a probability map over the target region (see data/<target>/meta.json
 # for the exact SOTA S3 zarr, pyramid level, and y0/x0/size), then:
 scrollgt score my_prediction.png data/scroll1_20231210121321 --json-out card.json
